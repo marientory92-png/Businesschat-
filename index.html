@@ -51,7 +51,7 @@ const card=(n,title,sub,act)=>`<div class="card"><div class="av">${esc(n[0].toUp
 const head=(t,b)=>`<div class="top"><h1>${t}</h1>${b?`<button class="new" data-a="form">✏️ ${b}</button>`:''}</div>`;
 function render(){
 const m=document.querySelector('main'),n=document.querySelector('nav');
-if(!ready){n.hidden=true;look();m.innerHTML=user?`<p>${info||'Chargement…'}</p>${info?'<button data-auth="retry">Réessayer</button>':''}`:`<h1>Mon compte</h1><form id="auth"><input name="email" type="email" placeholder="Adresse e-mail" required><input name="pw" type="password" minlength="6" placeholder="Mot de passe (6 caractères ou plus)" required><button name="act" value="in">Se connecter</button><button name="act" value="up">Créer un compte</button></form><p>${info}</p>`;return}
+if(!ready){n.hidden=true;look();m.innerHTML=user?`<p>${info||'Chargement…'}</p>${info?'<button data-auth="retry">Réessayer</button>':''}`:`<h1>Mon compte</h1><button data-auth="google" style="width:100%;margin-bottom:12px">Continuer avec Google</button><form id="auth"><input name="email" type="email" placeholder="Adresse e-mail" required><input name="pw" type="password" minlength="6" placeholder="Mot de passe (6 caractères ou plus)" required><button name="act" value="in">Se connecter</button><button name="act" value="up">Créer un compte</button></form><p>${info}</p>`;return}
 n.hidden=false;
 let h='';
 if(tab==0){h=head('Mes clients','Nouveau client')+`<form id="fc" ${open?'':'hidden'}><input name="nom" placeholder="Nom du client" required><input name="tel" type="tel" placeholder="WhatsApp avec l’indicatif : 242…" required><button>Ajouter le client</button></form>`
@@ -105,7 +105,7 @@ d=data?data.data:JSON.parse(empty);ready=true;render()}
 async function auth(e){const x=Object.fromEntries(new FormData(e.target,e.submitter)),c={email:x.email,password:x.pw};
 const{data,error}=x.act=='up'?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
 if(error){info='Erreur : '+esc(error.message);render()}else if(!data.session){info='Compte créé. Confirme avec le lien reçu par e-mail, puis reviens te connecter.';render()}}
-document.addEventListener('click',async e=>{const a=e.target.dataset.auth;if(a=='retry')load();if(a=='out'){clearTimeout(timer);if(sync=='En cours…')await push();await sb.auth.signOut()}});
+document.addEventListener('click',async e=>{const a=e.target.dataset.auth;if(a=='retry')load();if(a=='google'){const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}});if(error){info='Erreur : '+error.message;render()}}if(a=='out'){clearTimeout(timer);if(sync=='En cours…')await push();await sb.auth.signOut()}});
 sb.auth.onAuthStateChange((ev,session)=>setTimeout(()=>{const u=session&&session.user;if(u){if(!user||user.id!=u.id){user=u;ready=false;load()}}else{user=null;ready=false;d=JSON.parse(empty);tab=0;chat=list=null;sync='';render()}}));
 render();
 </script></body></html>
